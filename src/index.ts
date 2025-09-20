@@ -1,4 +1,4 @@
-import { startServer } from './http/server.js'
+import { createApp } from './app/app.js'
 import { greet } from './utils/greeter.js'
 
 const user = process.env.USER ?? process.env.USERNAME ?? "developer";
@@ -8,6 +8,10 @@ console.log(greet(user, salutation));
 
 const port = Number(process.env.PORT ?? "3000");
 const host = process.env.HOST ?? "127.0.0.1";
+const app = createApp()
 
-await startServer(port, host)
-console.log(`HTTP server listening on http://${host}:${port}`);
+await new Promise<void>
+(
+  (resolve) => app.listen(port, host, () => resolve())
+);
+console.log(`Express server listening on http://${host}:${port}`);

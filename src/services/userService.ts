@@ -10,15 +10,14 @@ const delay = (ms: number) => new Promise<void>((res) => setTimeout(res, ms))
 const TIMEOUT_MS = Number(process.env.TIMEOUT_MS ?? "250")
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  const timeoutPromise = new Promise<never>((_, reject) =>
+    setTimeout(() => reject(new AppError("TIMEOUT", "Operation timed out", { ms })), ms)
+  );
+  
   return Promise.race([
     promise,
-    new Promise<T>((_, reject) =>
-      setTimeout(
-        () => reject(new AppError("TIMEOUT", `Operation timed out`, { ms })),
-        ms
-      )
-    ),
-  ]) as Promise<T>
+    timeoutPromise
+  ])
 }
 
 const FAKE_DB = new Map<number, User>([
@@ -37,14 +36,13 @@ export async function getUserAsync(id: number): Promise<User> {
   
   return withTimeout(
     (async () => {
-      // имитация I/O дольше таймаута приведёт к TIMEOUT
       await delay(200);
-      
       const user = FAKE_DB.get(id);
+      
       if (!user) {
-        // объяснение: бизнес-ошибка «не найдено» не маскируется
         throw new AppError("NOT_FOUND", `User ${id} not found`, { id });
       }
+      
       return user;
     })(),
     TIMEOUT_MS
