@@ -1,0 +1,19 @@
+{
+  "name": "learn_2",
+  "version": "0.1.0",
+  "description": "",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "check:node": "node -v"
+  },
+  "engines": {
+    "node": ">=20 <23"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.12.4"
+}
