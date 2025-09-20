@@ -1,28 +1,32 @@
 import { AppError } from '../utils/errors.js'
 
-const delay = (ms) => new Promise((res) => setTimeout(res, ms))
+export interface User {
+  id: number
+  name: string
+}
+
+const delay = (ms: number) => new Promise<void>((res) => setTimeout(res, ms))
 
 const TIMEOUT_MS = Number(process.env.TIMEOUT_MS ?? "250")
 
-function withTimeout(promise, ms) {
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([
     promise,
-    new Promise((_, reject) =>
+    new Promise<T>((_, reject) =>
       setTimeout(
         () => reject(new AppError("TIMEOUT", `Operation timed out`, { ms })),
         ms
       )
     ),
-  ]);
+  ]) as Promise<T>
 }
 
-const FAKE_DB = new Map([
+const FAKE_DB = new Map<number, User>([
   [1, {id: 1, name: "John"}],
   [2, {id: 2, name: "Jane"}],
 ])
 
-export async function getUserAsync(id) {
-  console.log(id)
+export async function getUserAsync(id: number): Promise<User> {
   if (!Number.isInteger(id) || id <= 0) {
     throw new AppError(
       "INVALID_ID",

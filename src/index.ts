@@ -1,8 +1,8 @@
 import { startServer } from './http/server.js'
 import { greet } from './utils/greeter.js'
 
-const user = process.env.USER || process.env.USERNAME || "developer";
-const salutation = process.env.GREETING || "Hello";
+const user = process.env.USER ?? process.env.USERNAME ?? "developer";
+const salutation = process.env.GREETING ?? "Hello";
 
 console.log(greet(user, salutation));
 

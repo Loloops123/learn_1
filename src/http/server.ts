@@ -1,14 +1,18 @@
-import http from 'node:http'
+import http, { IncomingMessage, ServerResponse } from 'node:http'
 import { getUserAsync } from '../services/userService.js'
 import { toSafeError } from '../utils/errors.js'
 
-function sendJson(res, status, body) {
+function sendJson(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status
   res.setHeader("Content-Type", "application/json; charset=utf-8")
   res.end(JSON.stringify(body))
 }
 
-function errorToHttp(err) {
+function errorToHttp(err: {
+  code?: string
+  message: string
+  meta?: unknown
+}) {
   switch (err.code) {
     case "INVALID_ID":
       return { status: 400, payload: { code: err.code, message: err.message, meta: err.meta } };
@@ -21,7 +25,17 @@ function errorToHttp(err) {
   }
 }
 
-const routes = [
+type Handler = (
+  req: IncomingMessage,
+  res: ServerResponse,
+  m: RegExpExecArray
+) => Promise<void>
+
+const routes: Array<{
+  method: "GET"
+  pattern: RegExp
+  handler: Handler
+}> = [
   {
     method: "GET",
     pattern: /^\/health$/,
@@ -44,7 +58,7 @@ const routes = [
 
 export function createHttpServer() {
   return http.createServer(async (req, res) => {
-    const url = new URL(req.url, `http://${req.headers.host}`)
+    const url = new URL(req.url!, `http://${req.headers.host}`)
     const { method } = req
     
     for (const r of routes) {
@@ -71,10 +85,14 @@ export function createHttpServer() {
   })
 }
 
-export function startServer(port, host) {
+export function startServer(port: number, host: string) {
   const server = createHttpServer()
   
-  return new Promise((resolve) => {
+  return new Promise<{
+    server: http.Server
+    port: number
+    host: string
+  }>((resolve) => {
     server.listen(
       port,
       host,
