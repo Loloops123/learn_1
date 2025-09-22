@@ -38,17 +38,27 @@ export function createApp() {
      if (!raw) {
        throw new AppError("INVALID_QUERY", 'Query param "ids" is required')
      }
-     
-     const listStr = Array.isArray(raw) ? raw[0] : raw;
-     const ids = listStr.split(",").map(s => Number(s.trim()));
-     
-     const results = await Promise.allSettled(ids.map(id => getUserAsync(id)))
+      
+      const chunks = (Array.isArray(raw) ? raw : [raw])
+        .flatMap(part => part.split(","))
+        .map(s => s.trim())
+        .filter(Boolean);
+      
+      const ids = chunks.map(s => Number(s));
+      const uniqueIds = [...new Set(ids)];
+      const MAX_IDS = 100;
+      
+      if (uniqueIds.length > MAX_IDS) {
+        throw new AppError("INVALID_QUERY", `Too many ids (max ${MAX_IDS})`);
+      }
+      
+      const results = await Promise.allSettled(uniqueIds.map(id => getUserAsync(id)))
       
       const users: UsersResponse["users"] = []
       const errors: UsersResponse["errors"] = []
       
       results.forEach((r, idx) => {
-        const id = ids[idx]
+        const id = uniqueIds[idx]
         
         if (r.status === 'fulfilled') {
           users.push(r.value)

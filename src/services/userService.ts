@@ -9,6 +9,10 @@ const delay = (ms: number) => new Promise<void>((res) => setTimeout(res, ms))
 
 const TIMEOUT_MS = Number(process.env.TIMEOUT_MS ?? "250")
 
+export function getConfiguredTimeoutMs(): number {
+  return TIMEOUT_MS;
+}
+
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   const timeoutPromise = new Promise<never>((_, reject) =>
     setTimeout(() => reject(new AppError("TIMEOUT", "Operation timed out", { ms })), ms)
